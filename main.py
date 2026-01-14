@@ -5,6 +5,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score
 from sklearn.preprocessing import PolynomialFeatures
 from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.pipeline import Pipeline
 
 housing = pd.read_csv("housing.csv")
 
@@ -25,20 +26,18 @@ housing = create_clean_data(housing)
 x = housing.drop(columns=["median_house_value"])
 y = housing["median_house_value"]
 
-# Creates New Features
-poly = PolynomialFeatures()
-x = poly.fit_transform(x)
-print(x)
 
 # Creates train and test sets using train test split
 x_train, x_test, y_train, y_test = train_test_split(x,y,test_size=0.2, random_state=400)
 
-gbr = HistGradientBoostingRegressor(max_iter=300, learning_rate=.1)
-gbr.fit(x_train, y_train)
-y_pred = gbr.predict(x_test)
+# Pipeline to preprocess and set up model
+model = Pipeline([
+    ("poly" , PolynomialFeatures() ),
+    ("gbr", HistGradientBoostingRegressor(max_iter=300, learning_rate=.1))
+])
+model.fit(x_train, y_train)
+y_pred = model.predict(x_test)
 r2 = r2_score(y_test,y_pred)
-
-
 print(f"R2 Score: {r2}")    
 
 # Base line was .64459
